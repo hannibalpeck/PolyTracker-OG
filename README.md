@@ -1,3 +1,11 @@
+# ProTracker for the original Polyend Tracker (work in progress)
+
+This repository is the **original Tracker (MK66)** port of [PolyTracker](https://github.com/hannibalpeck/PolyTracker), a ProTracker (Amiga) mode built from the open-source Polyend Tracker CE firmware. It starts from the unmodified upstream Tracker CE, which still has the original Tracker target, and adds the platform independent ProTracker engine (`core/protracker/`: `.mod` load/save and the pt2-clone based replayer) with its host tests (`tests/protracker/`).
+
+**Status: nothing of the ProTracker screens is ported yet, and nothing is tested on an original Tracker.** The Tracker+ firmware (0.9.0 beta, tested on actual hardware) lives in the PolyTracker repository. The text below is the upstream README.
+
+---
+
 # Polyend Tracker Community Edition (CE)
 
 Welcome to the **Polyend Tracker Community Edition** repository!
