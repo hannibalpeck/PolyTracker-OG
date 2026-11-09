@@ -4,6 +4,48 @@ All notable changes to the **Polyend Tracker Community Edition (CE)** firmware a
 
 ---
 
+## [0.9.5 beta] - ProTracker for the original Tracker
+
+Port of the Tracker+ ProTracker firmware (see the version history below, which comes from the Tracker+ repository) to the original Tracker (MK66). Builds and links; not yet tested on the unit.
+
+* The ProTracker module pool (2.125 MB) is taken from the sample memory, which is 11.25 MB on the original Tracker.
+* Mono sample editor buffers (the Tracker+ uses stereo).
+
+(Tracker+ 0.9.5 notes:)
+
+* Fx1 toggles the VU meters and Fx2 opens the effect popup (they were the wrong way round); the meters start one row above the cursor.
+
+## [0.9.4 beta]
+
+* VU meters fit the width of the second effect lane; the Fx2 button switches them on and off (Fx1 still opens the effect popup).
+
+## [0.9.3 beta]
+
+* VU meter runs from the cursor row to the top, split evenly in green, yellow and red.
+
+## [0.9.2 beta]
+
+* Pattern: the unused second effect lane is a classic ProTracker VU meter per track (jumps up with a note, falls back; greyed when muted).
+
+## [0.9.1 beta]
+
+* Sample Edit: new Octave effect (Octave up / Octave down, Preview, Apply, Restore); 15 effects.
+* Sample Play: Instr picker, live loop editing, playback line, loop fields greyed out for 1-Shot.
+* Sample recorder "To slot" stores into the first free slot.
+* Pattern: Shift+Up selects from the cursor in single steps (top row: row, track, pattern); muted track names are greyed out; saved .mod keeps the file name as title.
+
+## [0.9.0 beta] - ProTracker for Tracker+
+
+Tested on actual Tracker+ hardware.
+
+* ProTracker 2.3D replayer and genuine `.mod` load/save; boots into the ProTracker pattern screen.
+* Pattern, Song, File, Sample Load, Sample Edit (14 effects) and Sample Play (loop parameters) screens, live recording, Fx popup with the 29 effects.
+* Export WAV from the File screen, with a progress indicator.
+* Last song reloaded after a restart. Config without MIDI section; Info credits the sources.
+* Removed: Original Tracker and Tracker Mini support, the stock pattern/instrument/performance/project screens, the WT Smoother, Timestretch and Modular sample effects.
+
+---
+
 ## [1.0.0] - Initial Community Edition Release
 
 > **⚠️ Important :: Project Compatibility Notice:**

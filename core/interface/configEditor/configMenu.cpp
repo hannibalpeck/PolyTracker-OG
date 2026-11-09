@@ -4,7 +4,6 @@
 #include "configEditor/configMenuActions.h"
 #include "ThemeManager.h"
 
-#include "imageViewer/imageViewerDefs.h"
 
 #include "polyassert.h"
 
@@ -18,15 +17,15 @@
 // clang-format off
 
 #ifdef TRACKER_MINI
-constexpr uint8_t baseMenuGroupCount = 8;
+constexpr uint8_t baseMenuGroupCount = 7;
 constexpr uint8_t projectMenuGroupCount = 10;
 constexpr uint8_t generalMenuGroupCount = 9;
 #elif defined(PLATFORM_IMX)
-constexpr uint8_t baseMenuGroupCount = 7;
+constexpr uint8_t baseMenuGroupCount = 6;
 constexpr uint8_t projectMenuGroupCount = 10;
 constexpr uint8_t generalMenuGroupCount = 12;
 #else
-constexpr uint8_t baseMenuGroupCount = 6;
+constexpr uint8_t baseMenuGroupCount = 5;
 constexpr uint8_t projectMenuGroupCount = 10;
 constexpr uint8_t generalMenuGroupCount = 12;
 #endif
@@ -43,7 +42,6 @@ cMenuGroup menuBase(menuBase, 0, baseMenuGroupCount);
 
 cMenuGroup menuProject(menuBase, "Project Settings", projectMenuGroupCount);
 cMenuGroup menuGeneral(menuBase, "General", generalMenuGroupCount);
-cMenuGroup menuMidi(menuBase, "MIDI", 11);
 
 #ifdef PLATFORM_IMX
 cMenuGroup menuUsb(menuBase, "USB", 2);
@@ -56,7 +54,7 @@ cMenuGroup menuFirmware(menuBase, "Firmware", 4);
 cMenuGroup menuFunctionButtons(menuBase, "Fn buttons binding", 8);
 #endif
 
-cMenuGroup menuCredits(menuBase, "Info", 4);
+cMenuGroup menuCredits(menuBase, "Info", 1);
 
 // elementy/////////
 
@@ -216,38 +214,6 @@ const strItemTypeListText ccInChannelSetup{ &mtConfig.midi.ccInChannel, 17, note
 const strItemTypeListText middleCSetup{ &mtConfig.midi.middleC, 4, middleC };
 const strItemTypeListTextWithAction slaveClockCompSetup{ &mtConfig.midi.slaveClockComp, std::size(slaveClockComp),  slaveClockComp, setSlaveClockCompValue };
 
-cMenuItem melClockIn(menuMidi, "Clock in", nullptr, menuTypeItemListText, &clockInSetup);
-cMenuItem melClockOut(menuMidi, "Clock out", nullptr, menuTypeItemListText, &clockOutSetup);
-cMenuItem melTransportIn(menuMidi,
-                         "Transport in",
-                         nullptr,
-                         menuTypeItemListText,
-                         &transportInSetup);
-cMenuItem melTransportOut(menuMidi,
-                          "Transport out",
-                          nullptr,
-                          menuTypeItemListText,
-                          &transportOutSetup);
-cMenuItem melNotsInMode(menuMidi, "Notes in", nullptr, menuTypeItemListText, &notesInModeSetup);
-cMenuItem melNotesInChannel(menuMidi,
-                            "Notes in channel",
-                            nullptr,
-                            menuTypeItemListText,
-                            &notesInChanneletup);
-cMenuItem melNotsOutMode(menuMidi, "MIDI out", nullptr, menuTypeItemListText, &notesOutModeSetup);
-cMenuItem melCCInMode(menuMidi, "CC in", supportedCcInDesc, menuTypeItemListText, &ccInModeSetup);
-cMenuItem melCCInChannel(menuMidi,
-                         "CC in channel",
-                         supportedCcInDesc,
-                         menuTypeItemListText,
-                         &ccInChannelSetup);
-cMenuItem melMiddleC(menuMidi, "Middle C", nullptr, menuTypeItemListText, &middleCSetup);
-cMenuItem melSlaveClockComp(menuMidi,
-                            "Clock sync correction",
-                            slaveClockCompDesc,
-                            menuTypeItemListTextWithAction,
-                            &slaveClockCompSetup);
-
 //==================================================================================================================================================================
 // Firmware
 const strItemTypeActionButton updateFirmwareSetup{ firmwareUpgradeActivate, nullptr };
@@ -306,33 +272,12 @@ cMenuItem melUsbAudio(menuUsb,
 // Credits & Info
 
 const strItemTypeActionButton creditsSetup{ openCreditsAction, nullptr };
-const strItemTypeActionButton manual1Setup{ openManual1Action, nullptr };
-const strItemTypeActionButton manual2Setup{ openManual2Action, nullptr };
-const strItemTypeActionButton manual3Setup{ openManual3Action, nullptr };
 
 cMenuItem melOpenCredits(menuCredits,
                          "About",
                          nullptr,
                          menuTypeItemActionButton,
                          &creditsSetup);
-
-cMenuItem melOpenManual1(menuCredits,
-                         &manualFolderNames[0][0],
-                         nullptr,
-                         menuTypeItemActionButton,
-                         &manual1Setup);
-
-cMenuItem melOpenManual2(menuCredits,
-                         &manualFolderNames[1][0],
-                         nullptr,
-                         menuTypeItemActionButton,
-                         &manual2Setup);
-
-cMenuItem melOpenManual3(menuCredits,
-                         &manualFolderNames[2][0],
-                         nullptr,
-                         menuTypeItemActionButton,
-                         &manual3Setup);
 
 
 //==================================================================================================================================================================

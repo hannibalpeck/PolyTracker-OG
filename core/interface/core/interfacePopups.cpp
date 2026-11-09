@@ -1,3 +1,4 @@
+#include "seqSelection.h"
 #include "core/interfacePopups.h"
 #include "core/interface.h"
 
@@ -6,6 +7,8 @@
 #include "mtPadsBacklight.h"
 
 #include "mtSequencer.h"
+#include "protrackerMode/protrackerMode.h"
+#include "ptEffects.h"
 #include "padToBeatNoteConverter.h"
 
 #ifdef GUI_HANDLE_SYNTH
@@ -13,7 +16,6 @@
 #endif
 
 #include "config.h"
-#include "patternEditor/patternEditor.h"
 #include "string.h"
 #include "util_math.h"
 
@@ -33,7 +35,6 @@ static void functDescriptionButton();
 static void functNoteActionButton(uint8_t button, uint8_t state);
 
 extern uint8_t functInvert();
-extern cPatternEditor patternEditor;
 
 InterfacePopups mtPopups;
 static InterfacePopups* POP = &mtPopups;
@@ -338,6 +339,14 @@ void InterfacePopups::showInstrumentsPopup(enumStepPopups mode)
     display.synchronizeRefresh();
 }
 
+static const char* const* ptFxNames()
+{
+    static const char* names[protracker::kEffectCount];
+    for (int i = 0; i < protracker::kEffectCount; i++)
+        names[i] = protracker::kEffects[i].name;
+    return names;
+}
+
 void InterfacePopups::showFxesPopup()
 {
     labelDoubleArrow.bitmaps[0].xValue = 600 + 15;
@@ -358,12 +367,12 @@ void InterfacePopups::showFxesPopup()
     display.refreshControl(textLabel1);
 
     // showActualInstrument();
-    ptrActualItemsList = (char**)(interfaceGlobals.ptrFxNames);
+    ptrActualItemsList = (char**)ptFxNames();
 
     instrList.start = selectedActualItem;
     instrList.linesCount = 15;
-    instrList.length = FX_COUNT - FX_COUNT_HIDDEN_FXes;
-    instrList.data = (char**)interfaceGlobals.ptrFxNames;
+    instrList.length = protracker::kEffectCount;
+    instrList.data = (char**)ptFxNames();
 
     display.setControlSize(popupListControl, -1, 420);
     display.setControlPosition(popupListControl, 600, 30);
@@ -426,12 +435,7 @@ int InterfacePopups::convertInstrumentIdxToPopupListPos(enumStepPopups stepPopup
 
     if (stepPopupType == stepPopupInstr)
     {
-#if GUI_HANDLE_SYNTH
-        listPos = instrIdx < SYNTH_INSTRUMENTS_START_IDX ? instrIdx + kSynthInstrumentsCount
-                                                         : instrIdx - SYNTH_INSTRUMENTS_START_IDX;
-#else
         listPos = instrIdx;
-#endif
     }
 #if GUI_HANDLE_SYNTH
     else if (stepPopupType == stepPopupOnlyMidiInstr)
@@ -681,20 +685,9 @@ void InterfacePopups::setStepPopupValue(int16_t value)
         }
         case stepPopupInstr:
         {
-            value = clamp<int8_t>(value, 0, kTotalInstrumentsCount - 1);
+            value = clamp<int8_t>(value, 0, protracker::kSampleCount - 1);
             selectedActualItem = value;
-#if GUI_HANDLE_SYNTH
-            if (value < kSynthInstrumentsCount)
-            {
-                mtProject.values.lastUsedInstrument = SYNTH_INSTRUMENTS_START_IDX + value;
-            }
-            else
-            {
-                mtProject.values.lastUsedInstrument = value - kSynthInstrumentsCount;
-            }
-#else
             mtProject.values.lastUsedInstrument = value;
-#endif
 
             display.setControlValue(popupListControl, selectedActualItem);
             display.refreshControl(popupListControl);
@@ -741,7 +734,7 @@ void InterfacePopups::setStepPopupValue(int16_t value)
         }
         case stepPopupFx:
         {
-            selectedActualItem = clamp<int8_t>(value, 0, FX_COUNT - 1 - FX_COUNT_HIDDEN_FXes);
+            selectedActualItem = clamp<int8_t>(value, 0, protracker::kEffectCount - 1);
             mtProject.values.lastUsedFx = selectedActualItem;
 
             display.setControlValue(popupListControl, selectedActualItem);
@@ -810,21 +803,8 @@ void InterfacePopups::changeStepPopupValue(int16_t value, InterfacePopups::Popup
         case stepPopupInstr:
         {
             selectedActualItem =
-              clamp<int8_t>(selectedActualItem + value, 0, kTotalInstrumentsCount - 1);
-
-#if GUI_HANDLE_SYNTH
-            if (selectedActualItem < kSynthInstrumentsCount)
-            {
-                mtProject.values.lastUsedInstrument =
-                  SYNTH_INSTRUMENTS_START_IDX + selectedActualItem;
-            }
-            else
-            {
-                mtProject.values.lastUsedInstrument = selectedActualItem - kSynthInstrumentsCount;
-            }
-#else
+              clamp<int8_t>(selectedActualItem + value, 0, protracker::kSampleCount - 1);
             mtProject.values.lastUsedInstrument = selectedActualItem;
-#endif
 
             display.setControlValue(popupListControl, selectedActualItem);
             display.refreshControl(popupListControl);
@@ -871,7 +851,7 @@ void InterfacePopups::changeStepPopupValue(int16_t value, InterfacePopups::Popup
             padsBacklight.setBackLayer(0, 0, selectedActualItem);
 
             selectedActualItem =
-              clamp<int8_t>(selectedActualItem + value, 0, FX_COUNT - 1 - FX_COUNT_HIDDEN_FXes);
+              clamp<int8_t>(selectedActualItem + value, 0, protracker::kEffectCount - 1);
 
             mtProject.values.lastUsedFx = selectedActualItem;
             display.setControlValue(popupListControl, selectedActualItem);
@@ -893,7 +873,7 @@ void InterfacePopups::changeStepPopupValue(int16_t value, InterfacePopups::Popup
 void InterfacePopups::refreshFxDescription()
 {
     display.setControlValue(textBox, 10);
-    display.setControlText(textBox, interfaceGlobals.fxDescPtr(selectedActualItem));
+    display.setControlText(textBox, (char*)protracker::kEffects[selectedActualItem].description);
     // display.setControlShow(textBox);
     display.refreshControl(textBox);
 }
@@ -962,6 +942,20 @@ void InterfacePopups::showActualInstrument()
 
 int InterfacePopups::listInstruments(enumStepPopups mode)
 {
+    if (mode == stepPopupInstr)
+    {
+        for (uint8_t i = 0; i < protracker::kSampleCount; i++)
+        {
+            snprintf(&interfaceGlobals.intrumentsNames[i][0],
+                     SAMPLE_NAME_SIZE + 6,
+                     "%02d. %s",
+                     i + 1,
+                     protrackerSampleName(i));
+            interfaceGlobals.ptrIntrumentsNames[i] = &interfaceGlobals.intrumentsNames[i][0];
+        }
+        return protracker::kSampleCount;
+    }
+
     int instrIdx = 0;
 
 #if GUI_HANDLE_SYNTH
@@ -1099,12 +1093,6 @@ void InterfacePopups::refreshStepPopupDescription()
         display.setControlShow(textBox);
 
         mtPopups.refreshFxDescription();
-
-        if (!(patternEditor.trackerPattern.popupMode & 4))
-        {
-            patternEditor.trackerPattern.popupMode |= 4;
-            display.refreshControl(patternEditor.patternControl);
-        }
     }
     else
     {
@@ -1121,12 +1109,6 @@ void InterfacePopups::refreshStepPopupDescription()
         display.refreshControl(textLabel2);
 
         display.setControlHide(textBox);
-
-        if (patternEditor.trackerPattern.popupMode & 4)
-        {
-            patternEditor.trackerPattern.popupMode &= ~(4);
-            display.refreshControl(patternEditor.patternControl);
-        }
     }
 }
 
@@ -1176,60 +1158,12 @@ static void functPadsPopup(uint8_t pad, uint8_t state, int16_t)
     {
         padsBacklight.setFrontLayer(1, mtConfig.values.padsLightBack, pad);
         mtPopups.setStepPopupValue(pad);
-
-        switch (POP->getStepPopupState())
-        {
-            case stepPopupNote:
-            {
-                uint8_t noteFromPad = mtPadBoard.getNoteFromPad(pad);
-                sequencer.handleNoteOn(Sequencer::GRID_OUTSIDE_PATTERN, noteFromPad, -1, pad);
-                break;
-            }
-            case stepPopupInstr:
-            {
-                int8_t noteToPlay = Sequencer::STEP_NOTE_DEFAULT;
-                if (mtInterface.isPatternScreenActive())
-                {
-                    int instrumentToSet =
-                      patternEditor.isSelectionOrCursorInMidiTracks()
-                        ? MIDI_INSTRUMENTS_START_IDX + (pad % kMidiInstrumentsCount)
-                        : pad;
-
-                    sendSelection();
-                    noteToPlay = sequencer.getSelectionFirstNote();
-                }
-                sequencer.handleNoteOn(Sequencer::GRID_OUTSIDE_PATTERN, noteToPlay, -1, pad);
-                break;
-            }
-            default: break;
-        }
+        protrackerPopupPad(pad, 1);
     }
     else if (state == buttonRelease)
     {
         padsBacklight.setFrontLayer(0, 0, pad);
-
-        enumStepPopups popupState = POP->getStepPopupState();
-        switch (popupState)
-        {
-            case stepPopupNote:
-            {
-                uint8_t noteFromPad = mtPadBoard.getNoteFromPad(pad);
-                sequencer.handleNoteOff(Sequencer::GRID_OUTSIDE_PATTERN, noteFromPad, 0, pad);
-                break;
-            }
-            case stepPopupInstr:
-            {
-                int8_t noteToPlay = Sequencer::STEP_NOTE_DEFAULT;
-                if (mtInterface.isPatternScreenActive())
-                {
-                    sendSelection();
-                    noteToPlay = sequencer.getSelectionFirstNote();
-                }
-                sequencer.handleNoteOff(Sequencer::GRID_OUTSIDE_PATTERN, noteToPlay, 0, pad);
-                break;
-            }
-            default: break;
-        }
+        protrackerPopupPad(pad, 0);
     }
 }
 

@@ -1,4 +1,4 @@
-#ifdef PLATFORM_IMX
+// (also built for the original Tracker)
 
 #include "ptAudioStream.h"
 
@@ -120,4 +120,4 @@ void ProTrackerStream::update(void)
     release(right);
 }
 
-#endif // PLATFORM_IMX
+

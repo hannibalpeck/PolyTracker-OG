@@ -6,7 +6,7 @@
 
 #pragma once
 
-#ifdef PLATFORM_IMX
+// (also built for the original Tracker)
 
 #include "Audio.h"
 #include "ptReplayer.h"
@@ -70,4 +70,4 @@ class ProTrackerStream : public AudioStream
     volatile Command command_ = kNone;
 };
 
-#endif // PLATFORM_IMX
+

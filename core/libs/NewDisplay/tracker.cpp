@@ -1193,6 +1193,42 @@ void cTracker::fxes2()
     else if (paramCount == 2)
         offset_x = rightOffset + twoParamsOffsetSecond[3];
 
+    if (tracks->vuLane)
+    {
+        // classic ProTracker VU meter: a bar that jumps up with a note and falls back. It runs from
+        // the cursor row (row 7) to the top, split evenly in green, yellow and red segments.
+        // exactly the width the four characters of the lane take
+        const uint16_t barW = param_length[3] * fonts[text_font].data['0'] - 4;
+        const uint16_t segH = stepHight - 4;
+        const uint16_t cursorRow = 6; // one row above the cursor (row 7)
+        const uint16_t total = cursorRow + 1; // 7 segments: 3 green, 2 yellow, 2 red
+        API_COLOR(colors[5]);
+        API_LINE_WIDTH(16);
+        API_BEGIN(RECTS);
+        for (uint16_t i = 0; i < columnsCount; i++)
+        {
+            const uint8_t level = tracks->vu[tracks->firstVisibleTrack + i];
+            const bool muted = tracks->inactive[tracks->firstVisibleTrack + i] != 0;
+            const uint16_t segs = (uint16_t)((level * total + 63) / 64);
+            const int16_t x = offset_x + i * tracksWidth + 2;
+            for (uint16_t s = 0; s < segs && s < total; s++)
+            {
+                const int16_t y = posY + (cursorRow - s) * stepHight + 2;
+                uint32_t c = 0x30C040;
+                if (s >= 5)
+                    c = 0xE03020;
+                else if (s >= 3)
+                    c = 0xE0C020;
+                API_COLOR(muted ? colors[12] : c);
+                API_VERTEX2F(x, y);
+                API_VERTEX2F(x + barW, y + segH);
+            }
+        }
+        API_END();
+        API_RESTORE_CONTEXT();
+        return;
+    }
+
     int8_t mark = -1;
     if ((tracks->selectedParam == 3 /*|| tracks->selectedParam == 4*/) && tracks->selectState)
     {

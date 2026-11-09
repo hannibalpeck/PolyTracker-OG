@@ -2,6 +2,7 @@
 #define AUDIOENGINE_AUDIOOUTPUT_H_
 
 #include "Audio.h"
+#include "ptAudioStream.h"
 
 class AudioOutput
 {
@@ -20,6 +21,7 @@ class AudioOutput
         kTestWaveform = 4,
         kMetronomeTick = 5,
         kNesEmulatorSound = 6,
+        kProTracker = 7,
         kFinalMixerSize
     };
 
@@ -33,6 +35,7 @@ class AudioOutput
     AudioEffectLimiter* getLimiter(OutputChannels channel);
     AudioMixer<FinalMixInputs::kFinalMixerSize>* getFinalMixer(OutputChannels channel);
     AudioOutputStream* getStream();
+    ProTrackerStream* getProTrackerStream() { return &proTrackerStream; }
 
   private:
 #ifndef PLATFORM_IMX
@@ -43,6 +46,7 @@ class AudioOutput
 #endif
     AudioEffectLimiter limiter[OutputChannels::kChannelsCount];
     AudioOutputStream outputStream;
+    ProTrackerStream proTrackerStream;
     AudioMixer<FinalMixInputs::kFinalMixerSize> finalMixer[OutputChannels::kChannelsCount];
     std::vector<AudioConnection*> connections;
 };
