@@ -18,6 +18,12 @@ void ProTrackerStream::requestPlayPattern(int pattern, int row)
     command_ = kPlayPattern;
 }
 
+void ProTrackerStream::requestSwitchPattern(int pattern)
+{
+    cmdArgA_ = pattern;
+    command_ = kSwitchPattern;
+}
+
 void ProTrackerStream::requestStop()
 {
     command_ = kStop;
@@ -65,6 +71,14 @@ void ProTrackerStream::resume()
     pauseRequested_ = false;
 }
 
+void ProTrackerStream::switchTo(protracker::Replayer* replayer)
+{
+    pause();
+    command_ = kNone;
+    replayer_ = replayer;
+    resume();
+}
+
 void ProTrackerStream::update(void)
 {
     if (pauseRequested_)
@@ -85,6 +99,7 @@ void ProTrackerStream::update(void)
         {
             case kPlay: replayer_->play(cmdArgA_, cmdArgB_); break;
             case kPlayPattern: replayer_->playPattern(cmdArgA_, cmdArgB_); break;
+            case kSwitchPattern: replayer_->switchPattern(cmdArgA_); break;
             case kStop:
                 replayer_->stop();
                 replayer_->previewStop();

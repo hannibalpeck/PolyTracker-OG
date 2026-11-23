@@ -71,8 +71,9 @@ const uint32_t SAMPLE_MEMORY_SIZE = (45 * 256 * 1024) - PROTRACKER_POOL_SIZE; //
 // Tmini / Tplus
 const uint32_t EXTERAL_MEMORY_ADDRESS = 0x80000000;
 const uint32_t TOTAL_EXTERNAL_MEMORY = (64 * 1024 * 1024); // 64 MB
-const uint32_t SAMPLE_MEMORY_SIZE =
-  ((60 * 1024 - 64) * 1024) - PROTRACKER_POOL_SIZE; // ~58 MB minus 64 KB for pattern buffers
+const uint32_t EXTRA_MOD_POOL_SIZE = PROTRACKER_POOL_SIZE;
+const uint32_t SAMPLE_MEMORY_SIZE = ((60 * 1024 - 64) * 1024) - PROTRACKER_POOL_SIZE -
+                                    EXTRA_MOD_POOL_SIZE; // ~58 MB minus 64 KB for pattern buffers
 #endif
 
 const uint32_t DELAY_MEMORY_SIZE = (3 * 512 * 1024);               // 1,5 MB

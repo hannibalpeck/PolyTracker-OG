@@ -32,6 +32,9 @@ class Replayer
     void play(int position, int row);
     // Pattern mode: loop a single pattern.
     void playPattern(int pattern, int row);
+    // Pattern mode: carry on with another pattern from the next row; speed, tempo and the notes that
+    // sound are left alone.
+    void switchPattern(int pattern);
     void stop();
     bool isPlaying() const { return playing_; }
     bool isPatternMode() const { return patternMode_; }
@@ -58,6 +61,7 @@ class Replayer
     int row() const { return curRow_; }
     int pattern() const { return curPattern_; }
     int speed() const { return speed_; }
+    int currentTick() const { return tick_; }
     int bpm() const { return modBpm_; }
     uint32_t songLoops() const { return songLoops_; }
 
@@ -71,6 +75,8 @@ class Replayer
     // 0..64, set when a note triggers and decays while playing (for VU meters)
     uint8_t channelVu(int channel) const { return vu_[channel & 3]; }
     uint16_t channelPeriod(int channel) const { return voice_[channel & 3].period; }
+    // Counts the notes started on a channel (wraps at 255): lets an extra sync to the music.
+    uint8_t channelHits(int channel) const { return hits_[channel & 3]; }
 
   private:
     // ---------------------------------------------------------------- Paula
@@ -168,6 +174,7 @@ class Replayer
     Voice voice_[kChannelCount];
     Channel ch_[kChannelCount];
     uint8_t vu_[kChannelCount] = {};
+    uint8_t hits_[kChannelCount] = {};
     bool muted_[kChannelCount] = {};
 
     bool playing_ = false;

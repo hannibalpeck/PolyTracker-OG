@@ -20,6 +20,10 @@ class ProTrackerStream : public AudioStream
     }
 
     void attach(protracker::Replayer* replayer) { replayer_ = replayer; }
+    // Switch to another replayer while audio is running: the audio update is paused around the
+    // switch and a request still pending for the old replayer is dropped.
+    void switchTo(protracker::Replayer* replayer);
+    protracker::Replayer* attached() const { return replayer_; }
 
     // While not enabled the stream costs (almost) no CPU and produces no audio.
     void setEnabled(bool enabled) { enabled_ = enabled; }
@@ -28,6 +32,7 @@ class ProTrackerStream : public AudioStream
     // transport requests, applied on the next audio update
     void requestPlay(int position, int row);
     void requestPlayPattern(int pattern, int row);
+    void requestSwitchPattern(int pattern);
     void requestStop();
     // audition a sample (0 based index) at a period, see Replayer::previewStart
     void requestPreview(int sampleIndex, uint16_t period);
@@ -50,6 +55,7 @@ class ProTrackerStream : public AudioStream
         kNone,
         kPlay,
         kPlayPattern,
+        kSwitchPattern,
         kStop,
         kPreview,
         kPreviewStop,

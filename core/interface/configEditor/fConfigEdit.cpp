@@ -8,6 +8,7 @@
 #include "core/interfaceMenuPopup.h"
 #include "core/interfacePopups.h"
 #include "core/songTimer.h"
+#include "extrasPlayer/extrasPlayer.h"
 #include "fileManager.h"
 #include "mtAudioEngine.h"
 #include "mtConfig.h"
@@ -341,6 +342,10 @@ static void functActionButton(uint8_t button, uint8_t state)
                         CE->changeMenuListPosition(1, -1, 1);
                     }
                 }
+                else if (!CE->submenuShown)
+                {
+                    CE->menuGoIn(); // top-level action entry
+                }
                 else
                 {
                     CE->selectedPlace = 1;
@@ -568,7 +573,7 @@ static void functRight()
         CE->selectedPlace = 1;
         CE->refreshListsColors();
     }
-    else if (CE->selectedPlace == 1)
+    else if (CE->selectedPlace == 1 || (CE->selectedPlace == 0 && !CE->submenuShown))
     {
         CE->menuGoIn();
     }
@@ -997,6 +1002,11 @@ static void functCloseCreditsButton()
 void openCreditsAction()
 {
     CE->openCredits();
+}
+
+void openExtrasAction()
+{
+    extrasPlayer.open(CE);
 }
 
 void startFileTransferMode()

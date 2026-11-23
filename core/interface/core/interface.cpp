@@ -10,6 +10,7 @@
 #include "core/titleBar.h"
 
 #include "masterParams/masterParams.h"
+#include "extrasPlayer/extrasPlayer.h"
 #include "protrackerMode/protrackerMode.h"
 #include "protrackerMode/ptFile.h"
 #include "protrackerMode/ptSampleParams.h"
@@ -284,6 +285,7 @@ void Interface::processPowerOffSequence()
 {
     if (lowPower.getLowPowerState() == shutdownStateStart)
     {
+        extrasPlayer.endForShutdown();
         refreshDisplayShutdown();
 
         if (shutdownSaveFlag == 0 && lowPower.getShutdownProgress() > 10 &&

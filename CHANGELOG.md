@@ -4,6 +4,16 @@ All notable changes to the **Polyend Tracker Community Edition (CE)** firmware a
 
 ---
 
+## [0.9.30 beta] - original Tracker
+
+The original Tracker port brought up to the Tracker+ firmware 0.9.30 (the Tracker+ notes for 0.9.6 to 0.9.30 follow below). Builds and links for the MK66; not yet tested on the unit.
+
+* Everything from Tracker+ 0.9.6 to 0.9.30: Config > Extras (SD card `.ptextra` programs with their own music and input), the code-drawn startup splash, the volume-only Master screen, the "Saving song" message, File > Info (file size, used sample slots, sample names that can be renamed), patterns outside the order list saved in the .mod, changing patterns without touching the order list, and switching patterns while playing that carries on at the same row, speed and tempo.
+* Extras on the original Tracker: code and bss (at most 32 KB) run from the internal RAM, with the Kinetis code cache invalidated after loading. Extras flagged `IMX_ONLY` are refused with "Needs a Tracker+ or Mini".
+* The music of an extra borrows the last 2.125 MB of the sample memory while the extra runs, instead of having its own memory (there is no room for a second module on the original Tracker). An unsaved recording that reaches into that area stops the extra from starting ("Save the recording first").
+* Release workflow builds `make original` and publishes `PolyendTracker_PT_<version>.ptf`.
+* Four colour themes in `themes/` and the pixel font `fonts/PixelAmiga.ptfont` (no firmware change).
+
 ## [0.9.5 beta] - ProTracker for the original Tracker
 
 Port of the Tracker+ ProTracker firmware (see the version history below, which comes from the Tracker+ repository) to the original Tracker (MK66). Builds and links; not yet tested on the unit.
@@ -11,7 +21,107 @@ Port of the Tracker+ ProTracker firmware (see the version history below, which c
 * The ProTracker module pool (2.125 MB) is taken from the sample memory, which is 11.25 MB on the original Tracker.
 * Mono sample editor buffers (the Tracker+ uses stereo).
 
-(Tracker+ 0.9.5 notes:)
+(Tracker+ version history:)
+
+## [0.9.30 beta]
+
+* Switching pattern while a pattern plays no longer restarts playback: the player carries on with the new pattern from the row after the one you see, at the same speed and tempo, and notes that are sounding are not cut off.
+
+## [0.9.29 beta]
+
+* Switching pattern while a pattern plays now continues from the row the old pattern was on, not from the first row.
+
+## [0.9.28 beta]
+
+* Choosing another pattern (jog wheel, the pattern button on screen or the pads) while a pattern is playing now switches to that pattern and plays it from its first row.
+
+## [0.9.27 beta]
+
+* File > Info: no white block for empty samples and no flashing while moving through the list (the column text was not handled while the list scrolls). The number column is two digits plus a colon.
+
+## [0.9.26 beta]
+
+* File > Info is now a table with three columns: slot number, sample name (at most 22 characters, the ProTracker limit, also enforced when renaming) and sample size.
+
+## [0.9.25 beta]
+
+* File screen: new **Info** button next to Save As. It shows the size the .mod will have, how many of the 31 sample slots are used and the list of all slots with their names and sizes. **Rename** (or the middle button) edits a sample name with the on-screen keyboard.
+
+## [0.9.24 beta]
+
+* Patterns that hold notes but are not in the order list are now saved in the .mod too (the file stays a normal ProTracker module: the highest such pattern number is put in the last, unused order slot).
+
+## [0.9.23 beta]
+
+* Switching pattern in the pattern screen no longer changes the order list (the song). It only changes which pattern you are viewing and editing; moving to another song position, or opening the Song screen, goes back to the pattern the song has there.
+
+## [0.9.22 beta]
+
+* Removed the Chiptune screen again (0.9.21); the Instrument Parameters button does nothing, as before.
+
+## [0.9.20 beta]
+
+* Fix: the "Saving song" message was queued but never drawn, because the screen is only redrawn one step after the control queue empties and the save blocks before that. New `display.drawNow()` runs the redraw to the end first, and the message stays up for at least 0.4 s.
+
+## [0.9.19 beta]
+
+* Fix: loading a sample into a slot that already had one left the "This action will replace the instrument" popup on screen after the sample was loaded. It is closed before the import now.
+
+## [0.9.18 beta]
+
+* A "Saving song" message is shown in the middle of the screen while a song is being saved (replaced by "Song saved" afterwards).
+
+## [0.9.17 beta]
+
+* Fix: Config > Extras listed no files. The .ptextra extension check compared 7 characters instead of 8 (a leftover from the .ptdemo rename), so every file was rejected.
+
+## [0.9.16 beta]
+
+* The track mixer (2/3) and global mixer (3/3) screens are removed too. Master is now a single volume screen (about 3,000 lines of master/mixer code gone). MIDI CC 71-82 still set the project's track, delay, reverb, dry-mix and line-in volumes, without a screen. The menu popup no longer lists Master sub-modes.
+
+## [0.9.15 beta]
+
+* Master screen (1/3) only has the Volume control now. The Reverb, Delay, Limiter, EQ, Saturation, Bass Boost and Space screens and their code are removed. The track mixer (2/3) and global mixer (3/3) are unchanged.
+
+## [0.9.14 beta]
+
+* The project loading screen (shown while the last project loads) uses the same code-drawn splash instead of the Polyend logo.
+
+## [0.9.13 beta]
+
+* Splash screen: "Divine Stylers presents" above the top copper bars.
+
+## [0.9.12 beta]
+
+* New startup splash screen drawn with code (copper bars, "PolyTracker" title, version) instead of the Polyend logo bitmap.
+
+## [0.9.11 beta]
+
+* **Extras** is now a top-level entry in the Config menu (Config > Extras, between Firmware and Info) instead of Config > Info > Extras.
+
+## [0.9.10 beta]
+
+* The "Demos" feature is now **Extras**: Config > Info > Extras runs programs from `/Extras` on the SD card. Files are `.ptextra` (was `.ptdemo`), the SDK moved from `demo-sdk/` to `extras-sdk/` (`tracker_extra.h`, `ptextra_builder.py`, `PTEXTRA_*` options, example in `examples/`). Old `.ptdemo` files and the `/Demos` folder are not read any more: rebuild them with the new builder.
+
+## [0.9.9 beta]
+
+* Interactive demos: host API version 3. A demo built with `// PTDEMO_FLAGS: INPUT` gets every button, pad and the jog wheel through `poll_input`, and can save with `write_file`, `list_dir`, `file_exists` and `make_dir`. Such a demo is left with Shift+Pattern instead of Shift. Its `demo_exit` also runs when the unit is switched off, so it can save. RAM_G and SD card calls are now safe in the middle of `demo_frame`. Older firmware refuses API 3 demos with "Needs newer firmware".
+* First interactive demo: [asciitracker](https://github.com/hannibalpeck/AsciiTracker), the Amiga ASCII art editor, as `asciitracker.ptdemo`.
+
+## [0.9.8 beta]
+
+* Demos can carry their own music: a ProTracker .mod packed into the `.ptdemo` (`// PTDEMO_MOD:` in the source), played by the firmware's ProTracker replayer from a second module memory (2.125 MB, taken from the sample memory), so the song being edited is never touched. Host API version 2 adds `mod_state` (position, row, tick, VU and note hits per channel, for syncing), `mod_play`, `mod_stop` and `mod_load`; demos that need it are refused by older firmware.
+* The example demo plays an original chiptune (`demo-sdk/tools/make_oldskool_mod.py`) and syncs its effects to it.
+
+## [0.9.7 beta]
+
+* Starting a demo stops the song (demos bring their own music).
+
+## [0.9.6 beta]
+
+* Config > Info > Demos: runs demos (`.ptdemo` files) from `/Demos` on the SD card full screen; Shift ends the demo and returns to Config. The demos are separate files built with the new `demo-sdk/` (host API, builder, example demo).
+
+## [0.9.5 beta]
 
 * Fx1 toggles the VU meters and Fx2 opens the effect popup (they were the wrong way round); the meters start one row above the cursor.
 

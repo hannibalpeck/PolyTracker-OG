@@ -405,6 +405,12 @@ void Replayer::playPattern(int pattern, int row)
     startPlayback(true, pattern, 0, row);
 }
 
+void Replayer::switchPattern(int pattern)
+{
+    if (playing_ && patternMode_)
+        modPattern_ = clampInt(pattern, 0, kMaxPatterns - 1);
+}
+
 void Replayer::startPlayback(bool patternMode, int pattern, int position, int row)
 {
     if (mod_ == nullptr || !mod_->isAttached())
@@ -493,7 +499,9 @@ void Replayer::render(int16_t* left, int16_t* right, uint32_t frames)
 
 void Replayer::setVu(Channel& ch)
 {
+    // called whenever a note starts on the channel
     vu_[ch.index] = (uint8_t)(ch.volume > 0 ? ch.volume : 0);
+    hits_[ch.index]++;
 }
 
 void Replayer::tick()

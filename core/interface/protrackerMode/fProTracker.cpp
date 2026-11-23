@@ -7,6 +7,7 @@
 #include <strings.h>
 
 #include "Platform.h"
+#include "elapsedMillis.h"
 #include "cr_section_macros.h"
 #include "mtAudioEngine.h"
 #include "mtPadBoard.h"
@@ -1152,8 +1153,12 @@ void cProTrackerMode::setPattern(int value)
         value = 0;
     if (value >= protracker::kMaxPatterns)
         value = protracker::kMaxPatterns - 1;
-    module.order[editPos] = (uint8_t)value;
-    dirty = true;
+    viewPattern = value;
+    viewPatternPos = editPos;
+
+    // a pattern that is playing carries on with the new pattern from the next row, same speed
+    if (replayer.isPlaying() && replayer.isPatternMode())
+        stream->requestSwitchPattern(value);
 }
 
 void cProTrackerMode::changePattern(int delta)
@@ -1340,6 +1345,7 @@ void cProTrackerMode::clearSong()
     stream->resume();
 
     editPos = 0;
+    viewPattern = -1;
     trackerPattern.actualStep = 0;
     trackerPattern.actualTrack = 0;
     trackerPattern.selectState = 1;
@@ -1355,6 +1361,7 @@ void cProTrackerMode::newSong()
     stream->resume();
 
     editPos = 0;
+    viewPattern = -1;
     trackerPattern.actualStep = 0;
     trackerPattern.actualTrack = 0;
     trackerPattern.selectState = 1;
@@ -1472,6 +1479,7 @@ bool cProTrackerMode::loadModule(const char* path, const char** error, bool reme
     fs->closeFile(handle);
 
     editPos = 0;
+    viewPattern = -1;
     trackerPattern.actualStep = 0;
     trackerPattern.actualTrack = 0;
     trackerPattern.selectState = 1;
@@ -1705,7 +1713,19 @@ bool cProTrackerMode::saveFile(const char* path, const char** error)
         module.title[n] = '\0';
     }
 
-    if (!writeModule(path, error))
+    // the write blocks the UI, so show the indicator and draw it now
+    mtPopups.show(0, "Saving song");
+    display.drawNow();
+    elapsedMillis savingShown;
+
+    const bool written = writeModule(path, error);
+
+    // a small song saves in a few milliseconds: keep the message readable
+    while (savingShown < 400)
+    {
+    }
+
+    if (!written)
         return false;
 
     snprintf(filePath, sizeof(filePath), "%s", path);
