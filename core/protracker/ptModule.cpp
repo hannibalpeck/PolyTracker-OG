@@ -142,6 +142,18 @@ int Module::patternCountInOrderList() const
     return highest + 1;
 }
 
+bool Module::patternHasData(int index) const
+{
+    if (pool_ == nullptr || index < 0 || index >= kMaxPatterns)
+        return false;
+    // a pattern is 1 KB and word aligned in the pool: compare a word at a time
+    const uint32_t* data = (const uint32_t*)pattern(index);
+    for (uint32_t i = 0; i < kPatternBytes / 4; i++)
+        if (data[i] != 0)
+            return true;
+    return false;
+}
+
 // Patterns that are not in the song but hold notes must be saved too. A file stores as many patterns
 // as its highest order list entry says, so when such a pattern lies above that entry, its number is
 // put in the last (unused, past the song length) order slot of the file.
@@ -153,11 +165,7 @@ int Module::patternsToSave(uint8_t fileOrder[kOrderCount]) const
     {
         for (int p = kMaxPatterns - 1; p >= usedPatterns; p--)
         {
-            const uint8_t* data = (const uint8_t*)pattern(p);
-            bool hasData = false;
-            for (uint32_t i = 0; i < kPatternBytes && !hasData; i++)
-                hasData = data[i] != 0;
-            if (hasData)
+            if (patternHasData(p))
             {
                 fileOrder[kOrderCount - 1] = (uint8_t)p;
                 break;

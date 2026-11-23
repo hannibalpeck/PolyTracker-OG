@@ -957,6 +957,24 @@ static void testWavSlots()
     CHECK(used[3] && !used[0] && !used[4]);
 }
 
+static void testPatternHasData()
+{
+    printf("pattern has data\n");
+    Fixture a;
+    CHECK(!a.mod.patternHasData(0));
+    CHECK(!a.mod.patternHasData(-1));
+    CHECK(!a.mod.patternHasData(kMaxPatterns));
+    a.note(3, 63, 3, 0, 0, 0xF, 0x06); // only an effect, in the last cell
+    CHECK(a.mod.patternHasData(3));
+    CHECK(!a.mod.patternHasData(2));
+    CHECK(!a.mod.patternHasData(4));
+    a.note(47, 0, 0, 1, 428, 0, 0);
+    CHECK(a.mod.patternHasData(47));
+    a.mod.clearSong();
+    CHECK(!a.mod.patternHasData(3));
+    CHECK(!a.mod.patternHasData(47));
+}
+
 int main()
 {
     testRoundTrip();
@@ -975,6 +993,7 @@ int main()
     testPreview();
     testWavSlots();
     testHitsAndTick();
+    testPatternHasData();
 
     printf("\n%d checks, %d failures\n", gChecks, gFailures);
     return gFailures == 0 ? 0 : 1;

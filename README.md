@@ -2,11 +2,11 @@
 
 A ProTracker (Amiga) mode for the **original Polyend Tracker** (MK66), built from the open-source Polyend Tracker CE firmware. It boots straight into a four-channel, 64-row, 31-sample ProTracker 2.3D style editor and player, and loads and saves genuine Amiga `.mod` files. The replayer is ported from [pt2-clone](https://github.com/8bitbubsy/pt2-clone) by Olav Sorensen (BSD 3-Clause, see [`NOTICE.md`](NOTICE.md)).
 
-> **Status: beta, not yet tested on an original Tracker.** This is the Tracker+ firmware 0.9.30 ([hannibalpeck/PolyTracker](https://github.com/hannibalpeck/PolyTracker), tested on a real Tracker+) carried over to the original Tracker. It compiles and links for the MK66, and the ProTracker core has host-side unit tests (`tests/protracker`), but nothing has been confirmed on the unit yet. Keep the recovery steps below in mind when flashing.
+> **Status: beta, not yet tested on an original Tracker.** This is the Tracker+ firmware 0.9.30 ([hannibalpeck/PolyTracker](https://github.com/hannibalpeck/PolyTracker), tested on a real Tracker+) carried over to the original Tracker, plus the pattern pad lights (0.9.31). It compiles and links for the MK66, and the ProTracker core has host-side unit tests (`tests/protracker`), but nothing has been confirmed on the unit yet. Keep the recovery steps below in mind when flashing.
 
 This firmware is for the original Tracker only (build target `make original`). The stock Tracker+ and Mini targets are not built from this repository. The stock pattern, song, sample editing, instrument, performance and project screens were removed. What is kept: the ProTracker screen, Config, Master, the sample recorder and the sample loader.
 
-## What it does (version 0.9.30 beta, same feature set as the Tracker+ version)
+## What it does (version 0.9.31 beta)
 
 * Boots directly into the ProTracker screen. Songs live in `/Mod` on the SD card; saving never overwrites an existing file (`name-N.mod`). The last song is loaded again after a restart, unsaved changes included when the unit was shut down with the power button.
 * Plays with ProTracker 2.3D semantics: period tables and finetune, vibrato/tremolo tables, funk repeat, CIA tempo quirk, the E0x LED filter, and 20% default stereo separation. Known original quirks are kept on purpose.
@@ -18,7 +18,7 @@ This firmware is for the original Tracker only (build target `make original`). T
 
 | Button | Screen |
 |---|---|
-| **Pattern** | The ProTracker pattern editor in the stock Polyend look: four tracks, live recording (Play + Rec), 48-pad note map (pad 13 = C-3), Note/Instr/Fx popups with the 29 effects, effect values on the jogwheel with ProTracker ranges, track/pattern copy and paste, selection, mute, Undo/Redo, VU meters. Changing the pattern only changes what you see and edit (the order list stays as it is); while a pattern plays, the new pattern carries on from the same row at the same speed and tempo. |
+| **Pattern** | The ProTracker pattern editor in the stock Polyend look: four tracks, live recording (Play + Rec), 48-pad note map (pad 13 = C-3), Note/Instr/Fx popups with the 29 effects, effect values on the jogwheel with ProTracker ranges, track/pattern copy and paste, selection, mute, Undo/Redo, VU meters. While Pattern is held the pads light up for every pattern with data (top left = pattern 00), the current one brightest, and a pad picks that pattern. Changing the pattern only changes what you see and edit (the order list stays as it is); while a pattern plays, the new pattern carries on from the same row at the same speed and tempo. |
 | **Song** | Arrangement view of the order list (up to 128 slots): add/delete slots, pattern per slot, tempo, play pattern or song. A song keeps playing when you change screens. |
 | **File** | New Song, Open, Save, Save As (SD browser, on-screen keyboard), **Info** (file size, used sample slots, sample list with number, name and size; names can be renamed, up to 22 characters), Clear Song (samples stay) and **Export WAV**. Patterns that are not in the order list are saved too. |
 | **Sample Load** | Loads WAV files into the 31 sample slots (converted to 8-bit mono), with Add, Import, Delete, Delete Unused, Copy/Paste and Rename. |
@@ -100,7 +100,7 @@ Four extra colour themes (ProTracker, Workbench, MonoGreen, MonoAmber) are in [`
 From the repository root:
 
 ```bash
-make original   # -> build/PolyendTracker_CE_0.9.30.ptf
+make original   # -> build/PolyendTracker_CE_0.9.31.ptf
 make clean
 
 # Host tests for the ProTracker core (needs only g++):

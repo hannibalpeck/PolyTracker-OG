@@ -4,6 +4,10 @@ All notable changes to the **Polyend Tracker Community Edition (CE)** firmware a
 
 ---
 
+## [0.9.31 beta] - original Tracker
+
+* Pattern: while Pattern is held (the Pattern button or the bottom Pattern key), the pads show the patterns like the stock firmware: a pad is lit when its pattern has data and the current pattern is lit brightest. Pad 1 (top left) is pattern 00, pad 2 pattern 01 and so on, row by row; pressing a pad picks that pattern. From pattern 48 on, the pads show patterns 48-95.
+
 ## [0.9.30 beta] - original Tracker
 
 The original Tracker port brought up to the Tracker+ firmware 0.9.30 (the Tracker+ notes for 0.9.6 to 0.9.30 follow below). Builds and links for the MK66; not yet tested on the unit.

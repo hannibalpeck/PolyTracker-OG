@@ -310,6 +310,9 @@ void cProTrackerMode::stop()
     display.setControlHide(infoLabel);
     display.setControlHide(frameControl);
     padsBacklight.clearGlobalPads(1, 1, 1);
+    patternPadsShown = false;
+    selectedPlace = -1;
+    patternHeld = false;
     songTimer.show();
 }
 
@@ -435,6 +438,7 @@ void cProTrackerMode::showMessage(const char* message)
 void cProTrackerMode::refreshEditState()
 {
     trackerPattern.selectColor = editMode ? 0 : 1; // red when writing, green otherwise
+    refreshPatternPads();
     refreshLabels();
     refreshPattern();
     refreshTitle();
@@ -1159,6 +1163,44 @@ void cProTrackerMode::setPattern(int value)
     // a pattern that is playing carries on with the new pattern from the next row, same speed
     if (replayer.isPlaying() && replayer.isPatternMode())
         stream->requestSwitchPattern(value);
+}
+
+// Like the stock firmware: with Pattern held, every pad whose pattern has data is lit, the pad of the
+// current pattern brightest. Pad 1 (top left) is pattern 00, pad 2 pattern 01 and so on, row by row.
+void cProTrackerMode::refreshPatternPads()
+{
+    const bool show = mode == kModeEdit && (patternHeld || selectedPlace == 0);
+    if (!show)
+    {
+        if (patternPadsShown)
+        {
+            padsBacklight.clearGlobalPads(1, 1, 0);
+            patternPadsShown = false;
+        }
+        return;
+    }
+
+    const int base = patternPadBase();
+    const int current = currentPattern();
+    for (uint8_t pad = 0; pad < 48; pad++)
+    {
+        const int p = base + pad;
+        const bool used = p < protracker::kMaxPatterns && module.patternHasData(p);
+        if (p == current)
+        {
+            padsBacklight.setBackLayer(0, 0, pad);
+            padsBacklight.setFrontLayer(1, mtConfig.values.padsLightFront, pad);
+        }
+        else
+        {
+            padsBacklight.setFrontLayer(0, 0, pad);
+            if (used)
+                padsBacklight.setBackLayer(1, mtConfig.values.padsLightBack, pad);
+            else
+                padsBacklight.setBackLayer(0, 0, pad);
+        }
+    }
+    patternPadsShown = true;
 }
 
 void cProTrackerMode::changePattern(int delta)
@@ -2264,7 +2306,7 @@ static void functPads(uint8_t pad, uint8_t state, [[maybe_unused]] int16_t velo)
     {
         const int place = PT->patternHeld ? 0 : PT->selectedPlace;
         if (place == 0)
-            PT->setPattern(pad);
+            PT->setPattern(PT->patternPadBase() + pad);
         else if (place == 1)
             PT->setPosition(pad);
         else if (place == 2)

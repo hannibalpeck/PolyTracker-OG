@@ -116,6 +116,9 @@ class Module
                                (size_t)index * kSampleSlotBytes);
     }
 
+    // True when any cell of the pattern holds a note, sample or effect.
+    bool patternHasData(int index) const;
+
     // Highest pattern number used in the order list, plus one (what a file has to contain).
     int patternCountInOrderList() const;
     // the order list as it is written to a file and how many patterns the file holds (patterns that are

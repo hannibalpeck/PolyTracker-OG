@@ -86,6 +86,11 @@ class cProTrackerMode : public ModuleBase
     // ---- parameters of the held buttons (Pattern, Position, Step jump)
     void changePattern(int delta);
     void setPattern(int value);
+    // While Pattern is held the pads show the patterns: lit = has data, bright = current.
+    void refreshPatternPads();
+    // first pattern on the pads (pads show 48 patterns: 0-47, or 48-95 when the current is above 47)
+    int patternPadBase() const { return (currentPattern() / 48) * 48; }
+    bool patternPadsShown = false;
     void changePosition(int delta);
     void setPosition(int value);
     void changeEditStep(int delta);
